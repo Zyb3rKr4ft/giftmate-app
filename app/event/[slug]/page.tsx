@@ -4,20 +4,18 @@ import { notFound } from "next/navigation";
 import { CalendarDays, Clock3, Gift, MapPin, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { JoinEventButton } from "@/components/join-event-button";
 import { Countdown } from "@/components/countdown";
-import { demoEvents, findDemoEvent } from "@/lib/demo-data";
+import { findDemoEvent } from "@/lib/demo-data";
 import { mapEvent } from "@/lib/event-utils";
 import { formatDate, formatNaira } from "@/lib/format";
 import { getPublicEvent } from "@/lib/supabase-server";
+
+export const dynamic = "force-dynamic";
 
 const coverStyles: Record<string, string> = {
   christmas: "from-[#ff667c] via-[#f9365b] to-[#b31d3d]",
   books: "from-[#ffbe55] via-[#f08b62] to-[#ce5e7d]",
   kindness: "from-[#63c990] via-[#2fac73] to-[#146e5a]",
 };
-
-export function generateStaticParams() {
-  return demoEvents.map((event) => ({ slug: event.slug }));
-}
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const row = await getPublicEvent(params.slug);

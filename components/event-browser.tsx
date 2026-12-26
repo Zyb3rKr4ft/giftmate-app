@@ -16,7 +16,20 @@ export function EventBrowser({ featured = false }: { featured?: boolean }) {
     const client = getSupabase();
     if (!client) return;
     client.rpc("public_event_list").then(({ data, error }) => {
-      if (!error && data) setEvents(data.map((row: Record<string, unknown>) => mapEvent(row)));
+      if (!error && data) {
+        setEvents(data.map((row: Record<string, unknown>) => mapEvent(row)));
+        return;
+      }
+      if (error?.code !== "PGRST202" && error?.code !== "42883") return;
+      client.from("events")
+        .select("id,slug,title,description,cover_url,city,budget_min,budget_max,join_deadline,exchange_date,pairing_mode,join_mode,status")
+        .eq("is_public", true)
+        .order("created_at", { ascending: false })
+        .then(({ data: publicEvents, error: fallbackError }) => {
+          if (!fallbackError && publicEvents) {
+            setEvents(publicEvents.map((row) => mapEvent({ ...row, participants: 0 })));
+          }
+        });
     });
   }, []);
 

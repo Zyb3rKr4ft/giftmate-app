@@ -49,6 +49,7 @@ The branded 1200×630 social image, 512×512 app icon, favicon, manifest, and re
    ```
 
    The migrations create the independent GiftMate schema, storage buckets, realtime chat publication, private profile/pair policies, and server-only pairing/host RPCs.
+   Apply these migrations before launching the production app. Event pages are dynamically rendered (not fetched during the Vercel build), and public event cards have a safe table-query fallback if the public listing RPC migration is not yet in Supabase.
 5. In **Authentication → URL Configuration**, set the site URL to `https://giftmate.myng.net` and add these redirect URLs:
    - `http://localhost:3000/auth/callback`
    - `https://giftmate.myng.net/auth/callback`
